@@ -3,16 +3,16 @@ from pydantic import BaseModel,Field
 
 app = FastAPI()
 
-# Temporary list to store expenses in memory
+
 expenses = []
 
-# Shape of the incoming JSON (just like your curl -d payload)
+
 class Expense(BaseModel):
     title: str
     amount: float =Field(gt=0)
     category: str = "general"
 
-# GET: Return all saved expenses
+
 @app.get("/expenses")
 def get_expenses(category: str | None = None):
     if category:
@@ -38,5 +38,35 @@ def get_expense(index: int):
         raise HTTPException(status_code=404, detail="Expense not found")
     return expenses[index]
 
-        
+@app.delete("/expenses/{index}")
+def delete_expense(index: int):
+    if index < 0 or index >= len(expenses):
+        raise HTTPException(status_code=404, detail="Expense not found")
+    expenses.pop(index)
+    return {"deleted": removed} 
+
+
+@app.put("/expenses/{index}")
+def put_expense(index: int,updated: Expense):
+    if index < 0 or index >= len(expenses):
+        raise HTTPException(status_code=404, detail="Expense not found")
+    expenses[index] = updated  
+    return updated
     
+
+
+class ExpenseUpdate(BaseModel):
+    title: str | None = None
+    amount: float | None = Field(default=None, gt=0)
+    category: str | None = None   
+
+@app.patch("/expenses/{index}")
+def patch_expense(index: int, patch: ExpenseUpdate):
+    if index < 0 or index >= len(expenses):
+        raise HTTPException(status_code=404, detail="Expense not found")
+    current = expenses[index]
+    update_data = patch.model_dump(exclude_unset=True)
+    updated = current.model_copy(update=update_data)
+    expenses[index] = updated
+    return updated
+   
