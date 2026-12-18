@@ -1,6 +1,6 @@
 # Expense Tracker API
 
-A lightweight REST API built with **FastAPI** and **Pydantic**, developed and tested directly on Android using **Termux** and **Pydroid 3**.
+A lightweight REST API built with **FastAPI** and **Pydantic**.
 
 ## Features
 - **Add Expense** (`POST /expenses`) — Validates input with Pydantic (`category` defaults to `"general"`, `amount` must be `> 0`).
