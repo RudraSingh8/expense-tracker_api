@@ -42,8 +42,9 @@ def get_expense(index: int):
 def delete_expense(index: int):
     if index < 0 or index >= len(expenses):
         raise HTTPException(status_code=404, detail="Expense not found")
-    expenses.pop(index)
-    return {"deleted": removed} 
+    removed = expenses.pop(index)   
+    return {"deleted": removed}
+
 
 
 @app.put("/expenses/{index}")
